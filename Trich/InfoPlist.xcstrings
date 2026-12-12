@@ -1,0 +1,150 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Shown when macOS asks for camera access",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Trich الكاميرا ليلاحظ متى تقترب يدك من لحيتك أو حاجبيك أو فروة رأسك. يبقى كل شيء على جهازك، ولا يُسجَّل أي فيديو أو يُرسل إلى أي مكان."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich nutzt die Kamera, um zu bemerken, wenn deine Hand zu Bart, Augenbrauen oder Kopfhaut wandert. Alles bleibt auf deinem Mac, und kein Video wird aufgezeichnet oder irgendwohin gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich uses the camera to notice when your hand reaches your beard, eyebrows or scalp. Everything stays on your Mac, and no video is recorded or sent anywhere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich usa la cámara para notar cuándo tu mano llega a la barba, las cejas o el cuero cabelludo. Todo se queda en tu Mac y no se graba ni se envía ningún vídeo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich utilise la caméra pour remarquer quand votre main s’approche de votre barbe, de vos sourcils ou de votre cuir chevelu. Tout reste sur votre Mac, et aucune vidéo n’est enregistrée ni envoyée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich usa la fotocamera per accorgersi quando la mano raggiunge barba, sopracciglia o cuoio capelluto. Tutto resta sul tuo Mac e nessun video viene registrato o inviato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trichは、手がひげ、眉毛、頭皮に近づいたことに気づくためにカメラを使用します。すべてMacの中だけで処理され、映像が録画されたり送信されたりすることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich는 손이 수염, 눈썹, 두피에 닿으려 할 때 알아차리기 위해 카메라를 사용합니다. 모든 처리는 Mac 안에서만 이루어지며, 영상을 녹화하거나 어디에도 보내지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Trich usa a câmera para perceber quando sua mão chega à barba, às sobrancelhas ou ao couro cabeludo. Tudo fica no seu Mac, e nenhum vídeo é gravado ou enviado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich использует камеру, чтобы замечать, когда рука тянется к бороде, бровям или коже головы. Всё остаётся на вашем Mac, видео не записывается и никуда не отправляется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trich 使用摄像头来察觉你的手何时伸向胡须、眉毛或头皮。一切都留在你的 Mac 上，不会录制或发送任何视频。"
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "comment" : "Copyright line in About Trich",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من صنع أحمد خضير. مجاني ومفتوح المصدر (MIT)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Ahmed Khudair. Kostenlos und Open Source (MIT)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made by Ahmed Khudair. Free and open source (MIT)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecho por Ahmed Khudair. Gratis y de código abierto (MIT)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créé par Ahmed Khudair. Gratuit et open source (MIT)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creato da Ahmed Khudair. Gratuito e open source (MIT)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制作：Ahmed Khudair。無料のオープンソース（MIT）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만든 사람: Ahmed Khudair. 무료 오픈 소스(MIT)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feito por Ahmed Khudair. Gratuito e de código aberto (MIT)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автор: Ahmed Khudair. Бесплатно и с открытым исходным кодом (MIT)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Ahmed Khudair 制作。免费开源（MIT）。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

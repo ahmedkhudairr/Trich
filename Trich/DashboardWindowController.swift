@@ -11,7 +11,11 @@ protocol DashboardDetection: AnyObject {
     var detectionIsOn: Bool { get }
     var statusText: String { get }
     var dashboardState: DashboardState { get }
+    /// True while Pause for 1 Hour is running.
+    var isPaused: Bool { get }
     func setDetection(_ on: Bool)
+    func pauseForAnHour()
+    func resumeNow()
     func openCameraSettings()
 }
 
@@ -25,7 +29,10 @@ final class DashboardModel: ObservableObject {
     @Published var statusText = ""
     @Published var detectionIsOn = false
     @Published var state = DashboardState.off
+    @Published var isPaused = false
     var setDetection: (Bool) -> Void = { _ in }
+    var pause: () -> Void = {}
+    var resume: () -> Void = {}
     var openCameraSettings: () -> Void = {}
 }
 
@@ -47,6 +54,8 @@ final class DashboardWindowController: NSObject, NSWindowDelegate {
         super.init()
         model.setDetection = { [weak self] on in self?.detection?.setDetection(on) }
         model.openCameraSettings = { [weak self] in self?.detection?.openCameraSettings() }
+        model.pause = { [weak self] in self?.detection?.pauseForAnHour() }
+        model.resume = { [weak self] in self?.detection?.resumeNow() }
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(statusChanged), name: .trichStatusDidChange, object: nil)
         center.addObserver(self, selector: #selector(reload), name: .trichHistoryDidChange, object: nil)
@@ -98,6 +107,7 @@ final class DashboardWindowController: NSObject, NSWindowDelegate {
         model.statusText = detection.statusText
         model.detectionIsOn = detection.detectionIsOn
         model.state = detection.dashboardState
+        model.isPaused = detection.isPaused
     }
 
     // MARK: - Window
@@ -166,7 +176,7 @@ private struct CountText: View, Animatable {
         get { value }
         set { value = newValue }
     }
-    var body: some View { Text("\(Int(value.rounded()))") }
+    var body: some View { Text(verbatim: "\(Int(value.rounded()))") }
 }
 
 private struct DashboardView: View {
@@ -218,7 +228,7 @@ private struct DashboardView: View {
                 .frame(width: 40, height: 40)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Trich")
+                Text(verbatim: "Trich")
                     .font(TrichFont.swiftUI(17, weight: .semibold))
                     .foregroundStyle(palette.text)
                 Text(model.statusText)
@@ -232,6 +242,16 @@ private struct DashboardView: View {
                     .buttonStyle(PillButtonStyle(fill: palette.text, label: palette.background, reduceMotion: reduceMotion))
                     .accessibilityLabel("Open Camera Settings")
             } else if model.detectionIsOn {
+                // Pause sits beside Turn Off, so a break never means switching Trich off.
+                if model.isPaused {
+                    Button(String(localized: "Resume")) { model.resume() }
+                        .buttonStyle(QuietButtonStyle(color: palette.text))
+                        .accessibilityLabel(String(localized: "Resume Detection"))
+                } else {
+                    Button(String(localized: "Pause 1 Hour")) { model.pause() }
+                        .buttonStyle(QuietButtonStyle(color: palette.text))
+                        .accessibilityLabel(String(localized: "Pause Detection for 1 Hour"))
+                }
                 Button("Turn Off") { model.setDetection(false) }
                     .buttonStyle(QuietButtonStyle(color: palette.text))
                     .padding(.trailing, -12)
@@ -247,7 +267,7 @@ private struct DashboardView: View {
     // MARK: Empty
 
     private var emptyState: some View {
-        let message: String
+        let message: LocalizedStringKey
         switch model.state {
         case .off: message = "No reminders yet. Turn on detection to start."
         case .watching: message = "No reminders yet. Trich is watching."
@@ -276,8 +296,8 @@ private struct DashboardView: View {
         let weekCount = days.suffix(7).reduce(0) { $0 + $1.count }
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 32) {
-                stat(todayCount, "Today")
-                stat(weekCount, "Last 7 days")
+                stat(todayCount, String(localized: "Today"))
+                stat(weekCount, String(localized: "Last 7 days"))
             }
             if let split = zoneSplit {
                 Text(split)
@@ -310,7 +330,7 @@ private struct DashboardView: View {
                 .foregroundStyle(palette.muted)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label), \(value)")
+        .accessibilityLabel(Text(verbatim: "\(label), \(value)"))
     }
 
     private func chartPanel(_ days: [Day]) -> some View {
@@ -329,14 +349,14 @@ private struct DashboardView: View {
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
                 .annotation(position: .top, spacing: 4) {
                     if day.count > 0 {
-                        Text("\(day.count)")
+                        Text(verbatim: "\(day.count)")
                             .font(TrichFont.swiftUI(12))
                             .foregroundStyle(day.isToday ? palette.text : palette.muted)
                             .opacity(bars)
                     }
                 }
                 .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                .accessibilityValue(day.count == 1 ? "1 reminder" : "\(day.count) reminders")
+                .accessibilityValue(Text("\(day.count) reminders"))
             }
             .chartYScale(domain: 0...(top * 1.25))
             .chartYAxis(.hidden)
@@ -345,7 +365,7 @@ private struct DashboardView: View {
                     if let date = value.as(Date.self) {
                         let isToday = calendar.isDate(date, inSameDayAs: today)
                         AxisValueLabel(centered: true) {
-                            Text("\(calendar.component(.day, from: date))")
+                            Text(verbatim: "\(calendar.component(.day, from: date))")
                                 .font(TrichFont.swiftUI(12, weight: isToday ? .semibold : .regular))
                                 .foregroundStyle(isToday ? palette.text : palette.muted)
                         }
@@ -365,9 +385,12 @@ private struct DashboardView: View {
 
     /// "Beard 12, Eyebrows 3 in the last 7 days", once more than one area has reminders.
     private var zoneSplit: String? {
-        let counts = PullZone.allCases.compactMap { zone in model.weekByZone[zone].map { "\(zone.title) \($0)" } }
+        let counts = PullZone.allCases.compactMap { zone in
+            model.weekByZone[zone].map { String(localized: "\(zone.title) \($0)", comment: "An area and its reminder count, as in \"Beard 12\"") }
+        }
         guard counts.count > 1 else { return nil }
-        return counts.joined(separator: ", ") + " in the last 7 days"
+        return String(localized: "\(counts.joined(separator: ", ")) in the last 7 days",
+                      comment: "The argument lists areas with counts, as in \"Beard 12, Eyebrows 3\"")
     }
 
     /// The most common hour, once there are at least 10 reminders over 3 days.

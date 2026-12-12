@@ -6,10 +6,14 @@ import os
 private let log = Logger(subsystem: "io.github.ahmedkhudairr.trich", category: "status")
 
 enum TrichLinks {
+    #if !APPSTORE
+    // The repo README offers the DMG. So does the FAQ anchor on that same page.
     static let help = URL(string: "https://github.com/ahmedkhudairr/Trich#faq")!
     static let website = URL(string: "https://github.com/ahmedkhudairr/Trich")!
     static let releases = URL(string: "https://github.com/ahmedkhudairr/Trich/releases")!
+    #endif
     static let feedback = URL(string: "https://github.com/ahmedkhudairr/Trich/issues/new")!
+    static let privacyPolicy = URL(string: "https://ahmedkhudairr.github.io/trich-privacy/")!
 }
 
 extension OverlayWindowController {
@@ -31,24 +35,24 @@ final class StatusBarController: NSObject {
         /// `zones` names what is being watched, as in "Watching your beard and eyebrows".
         func menuText(_ zones: Set<PullZone>) -> String {
             switch self {
-            case .off:              return "Detection is off"
-            case .watching:         return "Watching your \(PullZone.phrase(for: zones))"
-            case .waitingForCamera: return "Waiting for camera permission…"
-            case .cameraDenied:     return "Camera access is off"
-            case .cameraRestricted: return "Camera access is blocked on this Mac"
-            case .noCamera:         return "Camera unavailable. Trying again…"
-            case .paused:           return "Paused while your Mac is locked or asleep"
+            case .off:              return String(localized: "Detection is off")
+            case .watching:         return String(localized: "Watching your \(PullZone.phrase(for: zones))", comment: "Status line. The argument lists areas, as in \"beard and eyebrows\"")
+            case .waitingForCamera: return String(localized: "Waiting for camera permission…")
+            case .cameraDenied:     return String(localized: "Camera access is off")
+            case .cameraRestricted: return String(localized: "Camera access is blocked on this Mac")
+            case .noCamera:         return String(localized: "Camera unavailable. Trying again…")
+            case .paused:           return String(localized: "Paused while your Mac is locked or asleep")
             case .snoozed(let until):
-                return "Paused until \(until.formatted(date: .omitted, time: .shortened))"
+                return String(localized: "Paused until \(until.formatted(date: .omitted, time: .shortened))")
             }
         }
 
         /// A second, quieter line under the status in the menu.
         var hint: String? {
             switch self {
-            case .cameraDenied:     return "Turn it on in Privacy & Security → Camera."
-            case .cameraRestricted: return "A work or school profile may block it."
-            case .noCamera:         return "Open the lid or connect a camera."
+            case .cameraDenied:     return String(localized: "Turn it on in Privacy & Security → Camera.")
+            case .cameraRestricted: return String(localized: "A work or school profile may block it.")
+            case .noCamera:         return String(localized: "Open the lid or connect a camera.")
             default:                return nil
             }
         }
@@ -80,7 +84,7 @@ final class StatusBarController: NSObject {
     private let statusItem: NSStatusItem? =
         createsStatusItem ? NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength) : nil
     /// Set on the status item once and filled each time it opens, so a click never meets a menu mid-swap.
-    private let statusMenu = NSMenu(title: "Detection")
+    private let statusMenu = NSMenu(title: String(localized: "Detection"))
     /// When the status menu last opened, so the log shows a menu that closed at once.
     private var statusMenuOpenedAt: Date?
     /// The icon last drawn, so a refresh that changes nothing leaves the status item alone.
@@ -139,6 +143,9 @@ final class StatusBarController: NSObject {
     private var checkSawFace: TimeInterval = -.infinity
     private var checkSawHand: TimeInterval = -.infinity
 
+    /// The running app's controller, for Shortcuts actions (TrichIntents.swift).
+    private(set) static weak var current: StatusBarController?
+
     override init() {
         // Detection starts after the user explicitly chooses Turn On.
         isActive = UserDefaults.standard.bool(forKey: Defaults.isActive)
@@ -174,6 +181,7 @@ final class StatusBarController: NSObject {
 
         observeSleepAndLock()
         refresh()
+        Self.current = self
         // Never empty, even if macOS reads the menu before asking it to update
         fill(statusMenu, forMainMenu: false)
     }
@@ -302,7 +310,7 @@ final class StatusBarController: NSObject {
     /// Both Detection menus fill themselves as they open (see `menuNeedsUpdate`). This only hooks up
     /// the main menu's copy, which AppDelegate creates.
     func buildMenu() {
-        guard let mainDetection = NSApp.mainMenu?.item(withTitle: "Detection")?.submenu,
+        guard let mainDetection = NSApp.mainMenu?.detectionMenu,
               mainDetection.delegate !== self else { return }
         mainDetection.delegate = self
     }
@@ -321,19 +329,24 @@ final class StatusBarController: NSObject {
             menu.addItem(hintLine)
         }
         if status == .cameraDenied {
-            menu.addItem(item("Open Camera Settings…", #selector(openCameraSettings)))
+            menu.addItem(item(String(localized: "Open Camera Settings…"), #selector(openCameraSettings)))
         }
 
         menu.addItem(.separator())
-        let toggleTitle = isActive ? "Turn Off" : "Turn On"
-        menu.addItem(item(forMainMenu ? toggleTitle : "\(toggleTitle) Detection", #selector(toggleDetection)))
+        let toggleTitle = switch (isActive, forMainMenu) {
+        case (true, true): String(localized: "Turn Off")
+        case (false, true): String(localized: "Turn On")
+        case (true, false): String(localized: "Turn Off Detection")
+        case (false, false): String(localized: "Turn On Detection")
+        }
+        menu.addItem(item(toggleTitle, #selector(toggleDetection)))
         if case .snoozed = status {
-            menu.addItem(item("Resume Now", #selector(resumeNow)))
+            menu.addItem(item(String(localized: "Resume Now"), #selector(resumeNow)))
         } else if isActive {
-            menu.addItem(item("Pause for 1 Hour", #selector(pauseForAnHour)))
+            menu.addItem(item(String(localized: "Pause for 1 Hour"), #selector(pauseForAnHour)))
         }
 
-        let zonesItem = NSMenuItem(title: "Watch For", action: nil, keyEquivalent: "")
+        let zonesItem = NSMenuItem(title: String(localized: "Watch For"), action: nil, keyEquivalent: "")
         let zonesMenu = NSMenu()
         for zone in PullZone.allCases {
             let zoneItem = item(zone.title, #selector(toggleZone(_:)))
@@ -342,19 +355,19 @@ final class StatusBarController: NSObject {
             zonesMenu.addItem(zoneItem)
         }
         zonesMenu.addItem(.separator())
-        let all = item("All", #selector(watchAllZones))
+        let all = item(String(localized: "All"), #selector(watchAllZones))
         all.state = zones.count == PullZone.allCases.count ? .on : .off
         zonesMenu.addItem(all)
         zonesItem.submenu = zonesMenu
         menu.addItem(zonesItem)
         if showsZonesTip {
-            let tip = NSMenuItem(title: "Trich can watch eyebrows and scalp too.", action: nil, keyEquivalent: "")
+            let tip = NSMenuItem(title: String(localized: "Trich can watch eyebrows and scalp too."), action: nil, keyEquivalent: "")
             tip.isEnabled = false
             tip.indentationLevel = 1
             menu.addItem(tip)
         }
 
-        let sensitivityItem = NSMenuItem(title: "Sensitivity", action: nil, keyEquivalent: "")
+        let sensitivityItem = NSMenuItem(title: String(localized: "Sensitivity"), action: nil, keyEquivalent: "")
         let sensitivityMenu = NSMenu()
         for level in Sensitivity.allCases {
             let levelItem = item(Self.sensitivityTitle(level), #selector(chooseSensitivity(_:)))
@@ -366,30 +379,36 @@ final class StatusBarController: NSObject {
         menu.addItem(sensitivityItem)
 
         // Filled in when opened, so a camera plugged in later shows up.
-        let cameraItem = NSMenuItem(title: "Camera", action: nil, keyEquivalent: "")
-        let cameraMenu = NSMenu(title: "Camera")
+        let cameraItem = NSMenuItem(title: String(localized: "Camera"), action: nil, keyEquivalent: "")
+        let cameraMenu = NSMenu(title: String(localized: "Camera"))
         cameraMenu.delegate = self
         cameraItem.submenu = cameraMenu
         menu.addItem(cameraItem)
-        menu.addItem(item("Check Camera…", #selector(checkCamera)))
+        menu.addItem(item(String(localized: "Check Camera…"), #selector(checkCamera)))
 
         menu.addItem(.separator())
-        menu.addItem(item("Practice Reminder", #selector(practiceReminder)))
-        let login = item("Start at Login", #selector(toggleOpenAtLogin))
+        menu.addItem(item(String(localized: "Practice Reminder"), #selector(practiceReminder)))
+        let login = item(String(localized: "Start at Login"), #selector(toggleOpenAtLogin))
         login.state = opensAtLogin ? .on : .off
         menu.addItem(login)
+        menu.addItem(AppLanguage.menuItem())
 
         // Kept apart from the settings above, so a slip can't reach it
         menu.addItem(.separator())
-        menu.addItem(item("Clear Reminder History…", #selector(clearHistory)))
+        menu.addItem(item(String(localized: "Clear Reminder History…"), #selector(clearHistory)))
 
         // The app and Help menus already hold these.
         if !forMainMenu {
-            menu.addItem(item("Open Dashboard", #selector(openDashboard), key: "d"))
-            menu.addItem(item("Check for Updates…", #selector(checkForUpdates)))
-            menu.addItem(item("Send Feedback…", #selector(sendFeedback)))
-            menu.addItem(item("Trich Help", #selector(openHelp)))
-            menu.addItem(item("Quit Trich", #selector(quitApp), key: "q"))
+            menu.addItem(item(String(localized: "Open Dashboard"), #selector(openDashboard), key: "d"))
+            #if !APPSTORE
+            menu.addItem(item(String(localized: "Check for Updates…"), #selector(checkForUpdates)))
+            #endif
+            menu.addItem(item(String(localized: "Send Feedback…"), #selector(sendFeedback)))
+            #if !APPSTORE
+            menu.addItem(item(String(localized: "Trich Help"), #selector(openHelp)))
+            #endif
+            menu.addItem(item(String(localized: "Privacy Policy"), #selector(openPrivacyPolicy)))
+            menu.addItem(item(String(localized: "Quit Trich"), #selector(quitApp), key: "q"))
         }
     }
 
@@ -400,16 +419,16 @@ final class StatusBarController: NSObject {
 
     /// A filled copy, for tests and menu dumps.
     func makeMenu(forMainMenu: Bool) -> NSMenu {
-        let menu = NSMenu(title: "Detection")
+        let menu = NSMenu(title: String(localized: "Detection"))
         fill(menu, forMainMenu: forMainMenu)
         return menu
     }
 
     static func sensitivityTitle(_ level: Sensitivity) -> String {
         switch level {
-        case .low:    return "Low (fewer reminders)"
-        case .medium: return "Medium"
-        case .high:   return "High (more reminders)"
+        case .low:    return String(localized: "Low (fewer reminders)")
+        case .medium: return String(localized: "Medium")
+        case .high:   return String(localized: "High (more reminders)")
         }
     }
 
@@ -481,12 +500,18 @@ final class StatusBarController: NSObject {
         setZones(Set(PullZone.allCases))
     }
 
-    @objc private func pauseForAnHour() {
-        setSnooze(until: Date().addingTimeInterval(Self.pauseLength))
+    @objc func pauseForAnHour() {
+        pause(for: Self.pauseLength)
+    }
+
+    /// Pauses detection for `duration`. Does nothing while detection is off.
+    func pause(for duration: TimeInterval) {
+        guard isActive, duration > 0 else { return }
+        setSnooze(until: Date().addingTimeInterval(duration))
         refresh()
     }
 
-    @objc private func resumeNow() {
+    @objc func resumeNow() {
         setSnooze(until: nil)
         refresh()
     }
@@ -508,24 +533,36 @@ final class StatusBarController: NSObject {
     @objc private func toggleOpenAtLogin() {
         let on = !opensAtLogin
         if setOpensAtLogin(on) { return }
+        #if !APPSTORE
         if on, MoveToApplications.isOutsideApplications {
             MoveToApplications.offerForLoginItem()
         } else {
             NSSound.beep()
         }
+        #else
+        NSSound.beep()
+        #endif
     }
 
     @objc func openCameraSettings() {
         NSWorkspace.shared.open(Self.cameraSettingsURL)
     }
 
+    #if !APPSTORE
     @objc private func openHelp() {
         NSWorkspace.shared.open(TrichLinks.help)
     }
+    #endif
 
+    @objc private func openPrivacyPolicy() {
+        NSWorkspace.shared.open(TrichLinks.privacyPolicy)
+    }
+
+    #if !APPSTORE
     @objc private func checkForUpdates() {
         NSWorkspace.shared.open(TrichLinks.releases)
     }
+    #endif
 
     @objc private func sendFeedback() {
         NSWorkspace.shared.open(TrichLinks.feedback)
@@ -542,14 +579,20 @@ final class StatusBarController: NSObject {
         cameraManager.selectCamera(id: id)
     }
 
+    /// Back to the default: built-in first, then an external camera. An iPhone only when picked.
+    @objc private func chooseAutomaticCamera() {
+        UserDefaults.standard.removeObject(forKey: Defaults.cameraID)
+        cameraManager.selectCamera(id: nil)
+    }
+
     @objc private func clearHistory() {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Clear reminder history?"
-        alert.informativeText = "This deletes all saved reminder times. It can't be undone."
-        alert.addButton(withTitle: "Cancel")
-        let clear = alert.addButton(withTitle: "Clear History")
+        alert.messageText = String(localized: "Clear reminder history?")
+        alert.informativeText = String(localized: "This deletes all saved reminder times. It can't be undone.")
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        let clear = alert.addButton(withTitle: String(localized: "Clear History"))
         clear.hasDestructiveAction = true
         if alert.runModal() == .alertSecondButtonReturn {
             PickStore.shared.clear()
@@ -595,13 +638,11 @@ final class StatusBarController: NSObject {
             }
         }
 
-        let distributed = DistributedNotificationCenter.default()
-        distributed.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.setPaused(true, reason: "lock") }
+        // Lock and unlock, including a switched-away session. See ScreenLock.
+        ScreenLock.onChange = { [weak self] locked in
+            self?.setPaused(locked, reason: "lock")
         }
-        distributed.addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.setPaused(false, reason: "lock") }
-        }
+        ScreenLock.start()
     }
 
     private func setPaused(_ paused: Bool, reason: String) {
@@ -609,16 +650,12 @@ final class StatusBarController: NSObject {
             pauseReasons.insert(reason)
         } else {
             pauseReasons.remove(reason)
-            // A missed unlock notification would otherwise leave Trich paused until restart.
-            if !Self.screenIsLocked { pauseReasons.remove("lock") }
+            // Display wake does not mean unlocked. ScreenLock clears a missed unlock
+            // when the session becomes active, or when a menu opens.
+            if !ScreenLock.isLocked { pauseReasons.remove("lock") }
             cameraAvailable = true  // try the camera again after wake/unlock
         }
         refresh()
-    }
-
-    private static var screenIsLocked: Bool {
-        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
-        return session["CGSSessionScreenIsLocked"] as? Bool ?? false
     }
 }
 
@@ -660,7 +697,12 @@ extension StatusBarController: DashboardDetection {
     /// With camera access off, the dashboard shows an Open Settings button instead of the hint.
     var statusText: String {
         guard status != .cameraDenied, let hint = status.hint else { return statusLine }
-        return "\(statusLine). \(hint)"
+        return String(localized: "\(statusLine). \(hint)", comment: "Status line, then a hint that says what to do")
+    }
+
+    var isPaused: Bool {
+        if case .snoozed = status { return true }
+        return false
     }
 
     var dashboardState: DashboardState {
@@ -675,24 +717,42 @@ extension StatusBarController: DashboardDetection {
 
 // MARK: - Menus
 
+extension NSUserInterfaceItemIdentifier {
+    /// The main menu's Detection item. Found by identifier, since its title is translated.
+    static let detectionMenu = NSUserInterfaceItemIdentifier("io.github.ahmedkhudairr.trich.detection")
+}
+
+extension NSMenu {
+    var detectionMenu: NSMenu? { items.first { $0.identifier == .detectionMenu }?.submenu }
+}
+
 extension StatusBarController: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
+        // Opening a menu means the person is at the Mac, so a missed unlock cannot stick.
+        ScreenLock.noteUserPresent()
         if menu === statusMenu { fill(menu, forMainMenu: false); return }
-        if menu === NSApp.mainMenu?.item(withTitle: "Detection")?.submenu { fill(menu, forMainMenu: true); return }
-        guard menu.title == "Camera" else { return }
+        if menu === NSApp.mainMenu?.detectionMenu { fill(menu, forMainMenu: true); return }
+        guard menu.title == String(localized: "Camera") else { return }
         menu.removeAllItems()
         let cameras = CameraManager.availableCameras()
-        let chosen = CameraCandidate.choose(from: cameras,
-                                            preferredID: UserDefaults.standard.string(forKey: Defaults.cameraID))
+        let picked = UserDefaults.standard.string(forKey: Defaults.cameraID)
+        let chosen = CameraCandidate.choose(from: cameras, preferredID: picked)
+        // Automatic names the camera it lands on, so the person can see what is in use.
+        let isAutomatic = picked == nil
+        let automaticTitle = isAutomatic && chosen != nil ? String(localized: "Automatic (\(chosen!.name))") : String(localized: "Automatic")
+        let automatic = item(automaticTitle, #selector(chooseAutomaticCamera))
+        automatic.state = isAutomatic ? .on : .off
+        menu.addItem(automatic)
+        if !cameras.isEmpty { menu.addItem(.separator()) }
         for camera in cameras {
             let cameraItem = item(camera.name, #selector(chooseCamera(_:)))
             cameraItem.representedObject = camera.id
-            cameraItem.state = camera.id == chosen?.id ? .on : .off
+            cameraItem.state = !isAutomatic && camera.id == chosen?.id ? .on : .off
             cameraItem.isEnabled = !camera.isSuspended
             menu.addItem(cameraItem)
         }
         if cameras.isEmpty {
-            let none = NSMenuItem(title: "No camera found", action: nil, keyEquivalent: "")
+            let none = NSMenuItem(title: String(localized: "No camera found"), action: nil, keyEquivalent: "")
             none.isEnabled = false
             menu.addItem(none)
         }
@@ -704,7 +764,7 @@ extension StatusBarController: NSMenuDelegate {
     /// hid the icon). An open and close within a second, with no choice, usually means the icon sat
     /// in the menu bar's overflow next to the notch.
     func menuWillOpen(_ menu: NSMenu) {
-        guard menu === statusMenu || menu === NSApp.mainMenu?.item(withTitle: "Detection")?.submenu else { return }
+        guard menu === statusMenu || menu === NSApp.mainMenu?.detectionMenu else { return }
         if menu === statusMenu {
             statusMenuOpenedAt = Date()
             log.notice("Status menu opened (\(String(describing: self.status), privacy: .public))")

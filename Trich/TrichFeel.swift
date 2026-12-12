@@ -43,9 +43,16 @@ enum TrichFeel {
     /// Test hook: no sound and no haptics at all.
     static var silent = false
 
-    /// The Mac's Sound settings → "Play user interface sound effects".
+    /// Direct builds also follow Sound settings → "Play user interface sound effects".
+    /// That value is written by the system into the global domain. No approved
+    /// UserDefaults required-reason covers reading it, so the App Store build does not.
+    /// The in-app mute still applies to both builds.
     static var systemAllowsSounds: Bool {
-        (UserDefaults.standard.object(forKey: "com.apple.sound.uiaudio.enabled") as? Bool) ?? true
+        #if APPSTORE
+        return true
+        #else
+        return (UserDefaults.standard.object(forKey: "com.apple.sound.uiaudio.enabled") as? Bool) ?? true
+        #endif
     }
 
     static var muted: Bool {

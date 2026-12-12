@@ -13,19 +13,19 @@ enum CameraCheckState: Equatable {
     var tip: String {
         switch self {
         case .starting:
-            return "Starting the camera…"
+            return String(localized: "Starting the camera…")
         case .live(false, _):
-            return "Face the screen in good light."
+            return String(localized: "Face the screen in good light.")
         case .live(true, false):
-            return "Now raise a hand to your face, well inside the frame."
+            return String(localized: "Now raise a hand to your face, well inside the frame.")
         case .live(true, true):
-            return "Looks good. Keep both well inside the frame."
+            return String(localized: "Looks good. Keep both well inside the frame.")
         case .noAccess:
-            return "Camera access is off. Turn it on in Privacy & Security → Camera."
+            return String(localized: "Camera access is off. Turn it on in Privacy & Security → Camera.")
         case .blocked:
-            return "This Mac blocks the camera. A work or school profile may be the reason."
+            return String(localized: "This Mac blocks the camera. A work or school profile may be the reason.")
         case .unavailable:
-            return "Can't reach the camera. Open the lid or connect one."
+            return String(localized: "Can't reach the camera. Open the lid or connect one.")
         }
     }
 }
@@ -44,8 +44,8 @@ protocol CameraCheckHost: AnyObject {
 /// "Face ✓  Hand ✓" plus a tip. Used by the Check Camera window and the onboarding step.
 @MainActor
 final class CameraCheckPanel: NSView {
-    private let faceRow = ReadingRow(name: "Face")
-    private let handRow = ReadingRow(name: "Hand")
+    private let faceRow = ReadingRow(name: String(localized: "Face"))
+    private let handRow = ReadingRow(name: String(localized: "Hand"))
     private let tip = NSTextField(wrappingLabelWithString: "")
     private(set) var state: CameraCheckState = .starting
     private var lastSpoken: (tip: String, time: TimeInterval)?
@@ -170,9 +170,9 @@ private final class ReadingRow: NSView {
         markWidth.constant = round(18 * scale)
         mark.contentTintColor = seen == true ? TrichStyle.cobalt : TrichStyle.muted
         switch seen {
-        case true?: setAccessibilityLabel("\(name) seen")
-        case false?: setAccessibilityLabel("\(name) not seen")
-        case nil: setAccessibilityLabel("\(name) not checked yet")
+        case true?: setAccessibilityLabel(String(localized: "\(name) seen"))
+        case false?: setAccessibilityLabel(String(localized: "\(name) not seen"))
+        case nil: setAccessibilityLabel(String(localized: "\(name) not checked yet"))
         }
     }
 }
@@ -198,8 +198,8 @@ final class CameraCheckWindowController: NSObject, NSWindowDelegate {
     weak var host: CameraCheckHost?
     private(set) var window: NSWindow?
     private var panel: CameraCheckPanel?
-    private let primary = TrichPillButton(title: "Done")
-    private let secondary = TrichTextButton(title: "Open System Settings")
+    private let primary = TrichPillButton(title: String(localized: "Done"))
+    private let secondary = TrichTextButton(title: String(localized: "Open System Settings"))
 
     func show() {
         if window == nil { buildWindow() }
@@ -247,12 +247,12 @@ final class CameraCheckWindowController: NSObject, NSWindowDelegate {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 240),
                               styleMask: [.titled, .closable, .fullSizeContentView],
                               backing: .buffered, defer: false)
-        window.title = "Check Camera"
+        window.title = String(localized: "Check Camera")
         window.isReleasedWhenClosed = false
         window.delegate = self
         let root = TrichStyle.applyGlass(to: window) { [weak self] in self?.rebuild() }
 
-        let title = NSTextField(labelWithString: "Check Camera")
+        let title = NSTextField(labelWithString: String(localized: "Check Camera"))
         title.font = TrichFont.ui(15, weight: .semibold)
         title.textColor = TrichStyle.text
         title.setAccessibilityRole(.staticText)
@@ -260,7 +260,7 @@ final class CameraCheckWindowController: NSObject, NSWindowDelegate {
         let panel = CameraCheckPanel()
         self.panel = panel
 
-        let footer = NSTextField(labelWithString: "There's no camera preview, and nothing is recorded or saved.")
+        let footer = NSTextField(labelWithString: String(localized: "There's no camera preview, and nothing is recorded or saved."))
         footer.font = TrichFont.ui(12)
         footer.textColor = TrichStyle.muted
 
@@ -311,8 +311,8 @@ final class CameraCheckWindowController: NSObject, NSWindowDelegate {
 
     private func render() {
         secondary.isHidden = panel?.state != .noAccess
-        primary.setTitle("Done", scale: 1)
-        secondary.setTitle("Open System Settings", scale: 1)
+        primary.setTitle(String(localized: "Done"), scale: 1)
+        secondary.setTitle(String(localized: "Open System Settings"), scale: 1)
     }
 
     @objc private func done() { window?.close() }

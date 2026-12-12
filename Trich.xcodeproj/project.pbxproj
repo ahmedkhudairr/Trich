@@ -26,6 +26,13 @@
 		AA790000000000000000002A /* CameraCheckAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA790000000000000000001A /* CameraCheckAnalyzer.swift */; };
 		AA7A0000000000000000002A /* MoveToApplications.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A0000000000000000001A /* MoveToApplications.swift */; };
 		AA7B0000000000000000002A /* PullZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7B0000000000000000001A /* PullZones.swift */; };
+		AA370000000000000000002A /* ScreenLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA370000000000000000001A /* ScreenLock.swift */; };
+		AA390000000000000000002A /* TrichIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA390000000000000000001A /* TrichIntents.swift */; };
+		AA360000000000000000002A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA360000000000000000001A /* PrivacyInfo.xcprivacy */; };
+		AA380000000000000000002A /* container-migration.plist in Resources */ = {isa = PBXBuildFile; fileRef = AA380000000000000000001A /* container-migration.plist */; };
+		AA3A0000000000000000002A /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA3A0000000000000000001A /* AppLanguage.swift */; };
+		AA3B0000000000000000002A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA3B0000000000000000001A /* Localizable.xcstrings */; };
+		AA3C0000000000000000002A /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA3C0000000000000000001A /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,6 +58,15 @@
 		AA790000000000000000001A /* CameraCheckAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCheckAnalyzer.swift; sourceTree = "<group>"; };
 		AA7A0000000000000000001A /* MoveToApplications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveToApplications.swift; sourceTree = "<group>"; };
 		AA7B0000000000000000001A /* PullZones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullZones.swift; sourceTree = "<group>"; };
+		AA340000000000000000001A /* AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppStore.xcconfig; sourceTree = "<group>"; };
+		AA350000000000000000001A /* Trich.AppStore.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Trich.AppStore.entitlements; sourceTree = "<group>"; };
+		AA360000000000000000001A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AA380000000000000000001A /* container-migration.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "container-migration.plist"; sourceTree = "<group>"; };
+		AA370000000000000000001A /* ScreenLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenLock.swift; sourceTree = "<group>"; };
+		AA390000000000000000001A /* TrichIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrichIntents.swift; sourceTree = "<group>"; };
+		AA3A0000000000000000001A /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		AA3B0000000000000000001A /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		AA3C0000000000000000001A /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -68,6 +84,7 @@
 			isa = PBXGroup;
 			children = (
 				AA020000000000000000001A /* Trich */,
+				AA340000000000000000002A /* Config */,
 				AA030000000000000000001A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -88,14 +105,22 @@
 				AA780000000000000000001A /* CameraCheckWindowController.swift */,
 				AA160000000000000000001A /* DashboardWindowController.swift */,
 				AA060000000000000000001A /* StatusBarController.swift */,
+				AA370000000000000000001A /* ScreenLock.swift */,
+				AA390000000000000000001A /* TrichIntents.swift */,
 				AA070000000000000000001A /* CameraManager.swift */,
 				AA080000000000000000001A /* PoseDetector.swift */,
 				AA7B0000000000000000001A /* PullZones.swift */,
+				AA3A0000000000000000001A /* AppLanguage.swift */,
 				AA090000000000000000001A /* OverlayWindowController.swift */,
 				AA100000000000000000001A /* KeyMonitor.swift */,
 				AA130000000000000000001A /* Assets.xcassets */,
+				AA3B0000000000000000001A /* Localizable.xcstrings */,
+				AA3C0000000000000000001A /* InfoPlist.xcstrings */,
 				AA110000000000000000001A /* Info.plist */,
 				AA120000000000000000001A /* Trich.entitlements */,
+				AA350000000000000000001A /* Trich.AppStore.entitlements */,
+				AA360000000000000000001A /* PrivacyInfo.xcprivacy */,
+				AA380000000000000000001A /* container-migration.plist */,
 			);
 			path = Trich;
 			sourceTree = "<group>";
@@ -106,6 +131,14 @@
 				AA140000000000000000001A /* Trich.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		AA340000000000000000002A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				AA340000000000000000001A /* AppStore.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -150,6 +183,16 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
+				de,
+				es,
+				fr,
+				it,
+				ja,
+				ko,
+				"pt-BR",
+				ru,
+				"zh-Hans",
 			);
 			mainGroup = AA010000000000000000001A;
 			productRefGroup = AA030000000000000000001A /* Products */;
@@ -168,6 +211,10 @@
 			files = (
 				AA130000000000000000002A /* Assets.xcassets in Resources */,
 				AAF20000000000000000002A /* Fonts in Resources */,
+				AA360000000000000000002A /* PrivacyInfo.xcprivacy in Resources */,
+				AA380000000000000000002A /* container-migration.plist in Resources */,
+				AA3B0000000000000000002A /* Localizable.xcstrings in Resources */,
+				AA3C0000000000000000002A /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -181,9 +228,12 @@
 				AA050000000000000000002A /* AppDelegate.swift in Sources */,
 				AA180000000000000000002A /* OnboardingWindowController.swift in Sources */,
 				AA060000000000000000002A /* StatusBarController.swift in Sources */,
+				AA370000000000000000002A /* ScreenLock.swift in Sources */,
+				AA390000000000000000002A /* TrichIntents.swift in Sources */,
 				AA070000000000000000002A /* CameraManager.swift in Sources */,
 				AA080000000000000000002A /* PoseDetector.swift in Sources */,
 				AA7B0000000000000000002A /* PullZones.swift in Sources */,
+				AA3A0000000000000000002A /* AppLanguage.swift in Sources */,
 				AA090000000000000000002A /* OverlayWindowController.swift in Sources */,
 				AA100000000000000000002A /* KeyMonitor.swift in Sources */,
 				AA150000000000000000002A /* PickStore.swift in Sources */,
@@ -320,7 +370,7 @@
 				CODE_SIGN_STYLE = Manual;
 				ENABLE_HARDENED_RUNTIME = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
@@ -330,7 +380,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.ahmedkhudairr.trich;
 				PRODUCT_NAME = Trich;
 				SDKROOT = macosx;
@@ -349,7 +399,7 @@
 				CODE_SIGN_STYLE = Manual;
 				ENABLE_HARDENED_RUNTIME = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				DEPLOYMENT_POSTPROCESSING = YES;
 				STRIP_INSTALLED_PRODUCT = YES;
@@ -362,7 +412,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.ahmedkhudairr.trich;
 				PRODUCT_NAME = Trich;
 				SDKROOT = macosx;
@@ -370,6 +420,91 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
+		};
+		AA320000000000000000001A /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = AppStore;
+		};
+		AA330000000000000000001A /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA340000000000000000001A /* AppStore.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Trich/Trich.AppStore.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				ENABLE_HARDENED_RUNTIME = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = APPSTORE;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 15;
+				DEAD_CODE_STRIPPING = YES;
+				DEPLOYMENT_POSTPROCESSING = YES;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Trich/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.ahmedkhudairr.trich;
+				PRODUCT_NAME = Trich;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = AppStore;
 		};
 /* End XCBuildConfiguration section */
 
@@ -379,6 +514,7 @@
 			buildConfigurations = (
 				AA300000000000000000001A /* Debug */,
 				AA300000000000000000002A /* Release */,
+				AA320000000000000000001A /* AppStore */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -388,6 +524,7 @@
 			buildConfigurations = (
 				AA310000000000000000001A /* Debug */,
 				AA310000000000000000002A /* Release */,
+				AA330000000000000000001A /* AppStore */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

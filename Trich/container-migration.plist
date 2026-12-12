@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+	Read by macOS only the first time the sandboxed (Mac App Store) build runs, when it
+	creates the container. It moves the direct download's settings and reminder history
+	into the container, so someone switching from the DMG keeps them and skips the
+	introduction. The unsandboxed build ignores this file.
+-->
+<dict>
+	<key>Move</key>
+	<array>
+		<string>${Library}/Preferences/io.github.ahmedkhudairr.trich.plist</string>
+	</array>
+</dict>
+</plist>

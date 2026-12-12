@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac App Store. The direct download keeps Trich.entitlements, sandbox off. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Vision reads the camera. Frames stay in memory. No microphone. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!--
+		Nothing else. Trich does not open network connections (links go to the
+		browser), does not read or write files outside its container, and does
+		not send Apple events to other apps. Login items use SMAppService.
+	-->
+</dict>
+</plist>

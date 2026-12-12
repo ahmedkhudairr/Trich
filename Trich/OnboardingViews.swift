@@ -301,7 +301,9 @@ final class Headline: NSView {
         setAccessibilityLabel(text)
         let parts = text.split(separator: " ").map(String.init)
         let fits = NSAttributedString(string: text, attributes: [.font: font]).size().width < width - 8
-        if parts.count <= 7 && fits {
+        // Right-to-left text (Arabic) keeps one label: a word-by-word row would lay the words out
+        // left to right and lose the spaces between them.
+        if parts.count <= 7 && fits && !AppLanguage.isRightToLeft {
             let row = NSStackView()
             row.spacing = 0
             row.alignment = .firstBaseline
@@ -832,13 +834,13 @@ final class ReminderPreview: NSView {
 
     init(scale: CGFloat) {
         self.scale = scale
-        left = Keycap(text: "left ⇧", scale: scale)
-        right = Keycap(text: "right ⇧", scale: scale)
+        left = Keycap(text: String(localized: "left ⇧"), scale: scale)
+        right = Keycap(text: String(localized: "right ⇧"), scale: scale)
         super.init(frame: .zero)
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Preview of a reminder: Relax your hands. Hold both Shift keys for 3 seconds. Or wait 15 seconds.")
-        setAccessibilityHelp("Try it here: hold both Shift keys.")
+        setAccessibilityLabel(String(localized: "Preview of a reminder: Relax your hands. Hold both Shift keys for 3 seconds. Or wait 15 seconds."))
+        setAccessibilityHelp(String(localized: "Try it here: hold both Shift keys."))
 
         let screen = NSView()
         screen.wantsLayer = true
@@ -849,15 +851,17 @@ final class ReminderPreview: NSView {
         lines.orientation = .vertical
         lines.alignment = .centerX
         lines.spacing = 2
-        for (text, size, weight) in [("Relax your hands.", 17.0, NSFont.Weight.semibold),
-                                     ("Hold both Shift keys for 3 seconds.", 17, .semibold),
-                                     ("Or wait 15 seconds.", 17, .semibold)] as [(String, CGFloat, NSFont.Weight)] {
+        for (text, size, weight) in [(String(localized: "Relax your hands."), 17.0, NSFont.Weight.semibold),
+                                     (String(localized: "Hold both Shift keys for 3 seconds."), 17, .semibold),
+                                     (String(localized: "Or wait 15 seconds."), 17, .semibold)] as [(String, CGFloat, NSFont.Weight)] {
             let label = NSTextField(labelWithString: text)
             label.font = TrichFont.ui(round(size * scale), weight: weight)
             label.textColor = .white
             lines.addArrangedSubview(label)
         }
         let keys = NSStackView(views: [left, ring, right])
+        // The keycaps stand where the keys are, also in right-to-left languages.
+        keys.userInterfaceLayoutDirection = .leftToRight
         keys.spacing = 16
         keys.alignment = .centerY
         prompt.font = TrichFont.ui(round(12 * scale), weight: .medium)
@@ -895,9 +899,9 @@ final class ReminderPreview: NSView {
         left.setDown(l)
         right.setDown(r)
         switch (l, r) {
-        case (true, false): setPrompt("Now hold right ⇧ too.")
-        case (false, true): setPrompt("Now hold left ⇧ too.")
-        case (true, true): setPrompt("Keep holding.")
+        case (true, false): setPrompt(String(localized: "Now hold right ⇧ too."))
+        case (false, true): setPrompt(String(localized: "Now hold left ⇧ too."))
+        case (true, true): setPrompt(String(localized: "Keep holding."))
         default: setPrompt("")
         }
     }
@@ -933,7 +937,7 @@ final class ReminderPreview: NSView {
                 self.left.animator().alphaValue = 0.35
                 self.right.animator().alphaValue = 0.35
             }
-            self.setPrompt("That's it.")
+            self.setPrompt(String(localized: "That's it."))
             onResolved()
         }
     }
@@ -1103,7 +1107,7 @@ final class MenuBarStrip: GlassCard {
         super.init(frame: .zero)
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("The menu bar, with Trich's tt. icon near the clock.")
+        setAccessibilityLabel(String(localized: "The menu bar, with Trich's tt. icon near the clock."))
 
         func symbol(_ name: String) -> NSImageView {
             let view = NSImageView(image: NSImage(systemSymbolName: name, accessibilityDescription: nil) ?? NSImage())
@@ -1119,7 +1123,11 @@ final class MenuBarStrip: GlassCard {
         ring.layer?.borderWidth = 2
         ring.layer?.cornerRadius = 7
         ring.layer?.cornerCurve = .continuous
-        let clock = NSTextField(labelWithString: "Mon 9:41")
+        // Monday 9:41, written the way the Mac's menu bar would in this language.
+        let nineFortyOne = Calendar.current.nextDate(after: Date(), matching: DateComponents(hour: 9, minute: 41, weekday: 2),
+                                                     matchingPolicy: .nextTime) ?? Date()
+        let clock = NSTextField(labelWithString: nineFortyOne.formatted(
+            Date.FormatStyle(locale: AppLanguage.locale).weekday(.abbreviated).hour().minute()))
         clock.font = TrichFont.ui(round(13 * scale), weight: .medium)
         clock.textColor = TrichStyle.muted
         let items = NSStackView(views: [symbol("wifi"), symbol("battery.75percent"), mark, clock])

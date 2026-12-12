@@ -287,7 +287,7 @@ enum TrichMotion {
 // MARK: - The tt. mark
 
 /// The app icon's shapes as vectors, so the mark is sharp at every size.
-/// Path data matches the app icon master (1024 grid, y down); keep the two in step.
+/// Path data is copied from scripts/icon/tt-icon.svg (1024 grid, y down); keep the two in step.
 enum TrichMark {
     static let tileBox = CGRect(x: 100, y: 100, width: 824, height: 824)
     static let glyphBox = CGRect(x: 282, y: 336, width: 460, height: 357.5)
