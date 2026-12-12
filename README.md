@@ -46,7 +46,7 @@ Needs macOS 14 or newer. It's signed and notarized by Apple.
 
 **Why no close button?** It's on purpose. A button is too easy to click on autopilot. Holding both Shift keys gets your hands off your face, and it always closes by itself after 15 seconds.
 
-**Will it pop up during video calls?** Yes, if your hand is at an area you picked. Turn it off first with **Detection → Turn Off**. It pauses on its own when your Mac sleeps or locks.
+**Will it pop up during video calls?** Yes, if your hand is at an area you picked. Pause it for an hour from the menu or the dashboard, or use the Shortcuts actions so a Focus mode pauses it for you. It pauses on its own when your Mac sleeps or locks.
 
 **The camera light is on. Is that normal?** Yes. The camera is only on while detection is on.
 

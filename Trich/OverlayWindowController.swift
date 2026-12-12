@@ -6,7 +6,7 @@ final class OverlayWindowController: NSObject {
     static let shared = OverlayWindowController()
 
     /// The reminder's fixed wording. Do not change it.
-    static let reminderText = "Relax your hands.\nHold both Shift keys for 3 seconds.\nOr wait \(Int(autoDismissDelay)) seconds."
+    static let reminderText = String(localized: "Relax your hands.\nHold both Shift keys for 3 seconds.\nOr wait \(Int(autoDismissDelay)) seconds.")
 
     private var overlayWindows: [NSWindow] = []
     private var holdViews: [ShiftHoldView] = []
@@ -214,7 +214,17 @@ final class OverlayWindowController: NSObject {
         label.font = TrichFont.ui(28, weight: .medium)
         label.alignment = .center
         label.isSelectable = false
-        label.setAccessibilityLabel(Self.reminderText.replacingOccurrences(of: "\n", with: " "))
+        let spoken = Self.reminderText.replacingOccurrences(of: "\n", with: " ")
+        label.setAccessibilityLabel(spoken)
+        label.setAccessibilityHelp(String(localized: "Dismisses the reminder. It also closes by itself after 15 seconds."))
+        // No visible close button: a click is too easy on autopilot. VoiceOver and
+        // Switch Control still get an explicit dismiss, and the reminder always times out.
+        label.setAccessibilityCustomActions([
+            NSAccessibilityCustomAction(name: String(localized: "Dismiss reminder")) { [weak self] in
+                MainActor.assumeIsolated { self?.dismissOverlay() }
+                return true
+            },
+        ])
         return label
     }
 
@@ -237,16 +247,11 @@ final class OverlayWindowController: NSObject {
     /// to another app meanwhile or the Mac is locking.
     private func restoreFocus() {
         defer { previousApp = nil }
-        guard let previousApp, !previousApp.isTerminated, !Self.screenIsLocked else { return }
+        guard let previousApp, !previousApp.isTerminated, !ScreenLock.isLocked else { return }
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let allowed = [previousApp.processIdentifier, NSRunningApplication.current.processIdentifier]
         guard front == nil || allowed.contains(front!) else { return }
         previousApp.activate()
-    }
-
-    private static var screenIsLocked: Bool {
-        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
-        return (session["CGSSessionScreenIsLocked"] as? Bool) == true
     }
 }
 
@@ -264,8 +269,8 @@ enum ReminderColors {
 /// Two keycaps that light while each physical Shift key is held, with a ring between them
 /// that fills over the 3 s hold. Reduce Motion fills the ring a second at a time and counts.
 final class ShiftHoldView: NSView {
-    private let leftKey = KeycapView(title: "left ⇧", spokenName: "Left Shift")
-    private let rightKey = KeycapView(title: "right ⇧", spokenName: "Right Shift")
+    private let leftKey = KeycapView(title: String(localized: "left ⇧"), spokenName: String(localized: "Left Shift"))
+    private let rightKey = KeycapView(title: String(localized: "right ⇧"), spokenName: String(localized: "Right Shift"))
     let ring = HoldRingView()
     private let prompt = NSTextField(labelWithString: "")
 
@@ -281,6 +286,8 @@ final class ShiftHoldView: NSView {
         prompt.setAccessibilityElement(false)
 
         let row = NSStackView(views: [leftKey, ring, rightKey])
+        // The keycaps stand where the keys are, also in right-to-left languages.
+        row.userInterfaceLayoutDirection = .leftToRight
         row.orientation = .horizontal
         row.alignment = .centerY
         row.spacing = 24
@@ -315,18 +322,18 @@ final class ShiftHoldView: NSView {
     /// One short line about the key still missing. Silent until a key goes down.
     static func visiblePrompt(for keys: ShiftKeys) -> String? {
         switch (keys.left, keys.right) {
-        case (true, true): return "Keep holding."
-        case (true, false): return "Now hold right ⇧ too."
-        case (false, true): return "Now hold left ⇧ too."
+        case (true, true): return String(localized: "Keep holding.")
+        case (true, false): return String(localized: "Now hold right ⇧ too.")
+        case (false, true): return String(localized: "Now hold left ⇧ too.")
         case (false, false): return nil
         }
     }
 
     static func spokenPrompt(for keys: ShiftKeys) -> String? {
         switch (keys.left, keys.right) {
-        case (true, true): return "Both Shift keys held. Keep holding."
-        case (true, false): return "Now hold right Shift too."
-        case (false, true): return "Now hold left Shift too."
+        case (true, true): return String(localized: "Both Shift keys held. Keep holding.")
+        case (true, false): return String(localized: "Now hold right Shift too.")
+        case (false, true): return String(localized: "Now hold left Shift too.")
         case (false, false): return nil
         }
     }
@@ -391,7 +398,7 @@ final class KeycapView: NSView {
             layer?.borderWidth = 1.5
             title.textColor = NSColor.white.withAlphaComponent(0.9)
         }
-        setAccessibilityValue(isHeld ? "held" : "not held")
+        setAccessibilityValue(isHeld ? String(localized: "held") : String(localized: "not held"))
     }
 }
 
@@ -445,8 +452,8 @@ final class HoldRingView: NSView {
 
         setAccessibilityElement(true)
         setAccessibilityRole(.progressIndicator)
-        setAccessibilityLabel("Hold progress")
-        setAccessibilityValue("0 of 3 seconds")
+        setAccessibilityLabel(String(localized: "Hold progress"))
+        setAccessibilityValue(String(localized: "0 of 3 seconds"))
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -456,7 +463,7 @@ final class HoldRingView: NSView {
     func update(holding: Bool, heldFor held: TimeInterval, reduceMotion: Bool) {
         let duration = KeyMonitor.requiredHoldDuration
         let seconds = holding ? min(Int(held), Int(duration)) : 0
-        setAccessibilityValue("\(seconds) of \(Int(duration)) seconds")
+        setAccessibilityValue(String(localized: "\(seconds) of \(Int(duration)) seconds"))
 
         guard holding else {
             isFilling = false

@@ -1,3 +1,4 @@
+#if !APPSTORE
 import Cocoa
 import os
 
@@ -15,7 +16,7 @@ enum MoveToApplications {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         let installed = ["/Applications/", home + "/Applications/"]
         if installed.contains(where: path.hasPrefix) { return false }
-        // Builds from Xcode or the command line stay where they are.
+        // Builds from Xcode or scripts/check.sh stay where they are.
         if path.contains("/DerivedData/") || path.contains("/Build/Products/") { return false }
         return true
     }
@@ -30,16 +31,16 @@ enum MoveToApplications {
         let source = Bundle.main.bundleURL
         guard shouldOffer(bundlePath: source.path, alreadyOffered: defaults.bool(forKey: offeredKey)) else { return false }
         defaults.set(true, forKey: offeredKey)
-        return ask(message: "Move Trich to Applications?",
-                   info: "Trich works best from your Applications folder.",
-                   cancel: "Not Now")
+        return ask(message: String(localized: "Move Trich to Applications?"),
+                   info: String(localized: "Trich works best from your Applications folder."),
+                   cancel: String(localized: "Not Now"))
     }
 
     /// Start at Login failed because Trich isn't in Applications. Offers the move, and quits this copy if it moved.
     static func offerForLoginItem() {
-        if ask(message: "Move Trich to Applications first.",
-               info: "Start at Login needs Trich in your Applications folder.",
-               cancel: "Cancel") {
+        if ask(message: String(localized: "Move Trich to Applications first."),
+               info: String(localized: "Start at Login needs Trich in your Applications folder."),
+               cancel: String(localized: "Cancel")) {
             NSApp.terminate(nil)
         }
     }
@@ -59,7 +60,7 @@ enum MoveToApplications {
         let alert = NSAlert()
         alert.messageText = message
         alert.informativeText = info
-        alert.addButton(withTitle: "Move to Applications")
+        alert.addButton(withTitle: String(localized: "Move to Applications"))
         alert.addButton(withTitle: cancel).keyEquivalent = "\u{1b}"
         guard alert.runModal() == .alertFirstButtonReturn else { return false }
 
@@ -67,7 +68,7 @@ enum MoveToApplications {
         let destination = URL(fileURLWithPath: "/Applications").appendingPathComponent(source.lastPathComponent)
         guard quitOtherCopies(at: destination) else {
             let busy = NSAlert()
-            busy.messageText = "Quit the other Trich first, then try again."
+            busy.messageText = String(localized: "Quit the other Trich first, then try again.")
             busy.runModal()
             return false
         }
@@ -75,7 +76,7 @@ enum MoveToApplications {
             try move(from: source, to: destination)
         } catch {
             log.error("Move failed: \(error.localizedDescription, privacy: .public)")
-            offerDrag(info: "Trich couldn't move itself. Drag it there in Finder.", cancel: "Not Now")
+            offerDrag(info: String(localized: "Trich couldn't move itself. Drag it there in Finder."), cancel: String(localized: "Not Now"))
             return false
         }
         relaunch(at: destination)
@@ -85,9 +86,9 @@ enum MoveToApplications {
     /// Asks the person to drag Trich over themselves, and shows this copy in Finder if they want.
     private static func offerDrag(info: String, cancel: String) {
         let alert = NSAlert()
-        alert.messageText = "Drag Trich to Applications"
+        alert.messageText = String(localized: "Drag Trich to Applications")
         alert.informativeText = info
-        alert.addButton(withTitle: "Show in Finder")
+        alert.addButton(withTitle: String(localized: "Show in Finder"))
         alert.addButton(withTitle: cancel).keyEquivalent = "\u{1b}"
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
@@ -132,3 +133,4 @@ enum MoveToApplications {
         try? process.run()
     }
 }
+#endif

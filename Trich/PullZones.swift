@@ -1,8 +1,8 @@
 import Foundation
 import Vision
 
-// The detection rule, kept free of the camera so it can run on recorded video.
-// PoseDetector feeds it live frames.
+// The detection rule, kept free of the camera so Tests/DetectionBench runs this exact
+// code on recorded video. PoseDetector feeds it live frames.
 
 // MARK: - Settings
 
@@ -12,26 +12,24 @@ enum PullZone: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .beard: return "Beard"
-        case .brows: return "Eyebrows"
-        case .scalp: return "Scalp"
+        case .beard: return String(localized: "Beard", comment: "Area name, as a heading or menu item")
+        case .brows: return String(localized: "Eyebrows", comment: "Area name, as a heading or menu item")
+        case .scalp: return String(localized: "Scalp", comment: "Area name, as a heading or menu item")
         }
     }
 
-    /// "your beard", for status lines.
+    /// "beard", inside "Watching your …" status lines.
     var phrase: String {
         switch self {
-        case .beard: return "beard"
-        case .brows: return "eyebrows"
-        case .scalp: return "scalp"
+        case .beard: return String(localized: "beard", comment: "Area inside a list that follows \"Watching your\"")
+        case .brows: return String(localized: "eyebrows", comment: "Area inside a list that follows \"Watching your\"")
+        case .scalp: return String(localized: "scalp", comment: "Area inside a list that follows \"Watching your\"")
         }
     }
 
     /// Joins zones in display order: "beard", "beard and scalp", "beard, eyebrows and scalp".
     static func phrase(for zones: Set<PullZone>) -> String {
-        let words = allCases.filter(zones.contains).map(\.phrase)
-        guard let last = words.last else { return "" }
-        return words.count == 1 ? last : words.dropLast().joined(separator: ", ") + " and " + last
+        AppLanguage.list(allCases.filter(zones.contains).map(\.phrase))
     }
 }
 
@@ -220,7 +218,7 @@ struct PullRule {
         Dictionary(uniqueKeysWithValues: PullZone.allCases.map { ($0, ZoneTuning.default($0, sensitivity)) })
     }
 
-    /// Tries other values without touching the defaults.
+    /// For the bench: try other values without touching the defaults.
     mutating func override(_ zone: PullZone, _ change: (inout ZoneTuning) -> Void) {
         change(&tuning[zone]!)
     }
@@ -464,7 +462,7 @@ struct PullConfirmer {
 // MARK: - Tracker
 
 /// Everything one camera needs between frames: the rule, the confirmation counts and the
-/// last face. PoseDetector runs one live.
+/// last face. PoseDetector runs one live; the bench runs the same code on video.
 struct PullTracker {
     var rule = PullRule() {
         didSet { confirmer.reset() }
@@ -478,7 +476,7 @@ struct PullTracker {
     // but nowhere near it, as when typing
     static let faceCacheLifetime: TimeInterval = 1.0
 
-    /// What the last call did, for inspection
+    /// What the last call did, for the bench
     private(set) var ranFacePass = false
     private(set) var lastHits: [PullZone: CGFloat] = [:]
 

@@ -1,0 +1,18 @@
+// App Store build only. Debug and Release do not include this file.
+// Those configurations are the GitHub / DMG build: Trich/Trich.entitlements,
+// app sandbox off, no APPSTORE compilation condition.
+//
+// The AppStore target configuration repeats these settings. Xcode uses the
+// target value when both are set. Keep the two copies the same.
+//
+// Hardened Runtime stays on for this configuration and for Debug and Release.
+
+CODE_SIGN_ENTITLEMENTS = Trich/Trich.AppStore.entitlements
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = APPSTORE
+ENABLE_HARDENED_RUNTIME = YES
+
+// Signing stays Manual and ad-hoc (CODE_SIGN_IDENTITY = -) on the AppStore
+// target configuration, same as Debug and Release, so the project still
+// builds before a team is selected. App Store Connect rejects that signature.
+// Before Product → Archive, set the AppStore configuration to Automatic
+// and choose the team. See APPSTORE.md.

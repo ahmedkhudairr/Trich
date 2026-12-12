@@ -22,7 +22,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // running and bring its window forward, unless this copy is newer: then the old one steps aside.
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
             .filter { $0 != NSRunningApplication.current }
-        if let first = others.first {
+        if CommandLine.arguments.contains(AppLanguage.relaunchArgument) {
+            // A language change opened this copy and is quitting the old one. Give it up to 5 seconds.
+            let deadline = Date().addingTimeInterval(5)
+            while others.contains(where: { !$0.isTerminated }), Date() < deadline {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            }
+        } else if let first = others.first {
             if Self.version(of: first.bundleURL) >= Self.version(of: Bundle.main.bundleURL), let url = first.bundleURL {
                 NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
                 NSApp.terminate(nil)
@@ -39,8 +45,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             launchedAtLogin = event.eventID == kAEOpenApplication
                 && event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
         }
+        #if !APPSTORE
         // Login items started by SMAppService may not say so in the event. A launch within two
         // minutes of logging in, with Start at Login on, counts as one too.
+        // getutxent reads the console login records. The App Sandbox blocks that file,
+        // so the App Store build trusts the Apple event only and never offers a move:
+        // the Mac App Store installs Trich into /Applications itself.
         if !launchedAtLogin, let since = Self.secondsSinceLogin(), since < 120 {
             launchedAtLogin = SMAppService.mainApp.status == .enabled
         }
@@ -49,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+        #endif
 
         // The menu bar provides detection controls.
         let statusBar = StatusBarController()
@@ -73,6 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return Int(value) ?? 0
     }
 
+    #if !APPSTORE
     /// How long ago this user logged in at the console, from the login records.
     private static func secondsSinceLogin() -> TimeInterval? {
         setutxent()
@@ -90,6 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         return latest.map { Date().timeIntervalSince1970 - $0 }
     }
+    #endif
 
     // MARK: - Menus
 
@@ -97,46 +110,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
 
         let appMenu = NSMenu(title: "Trich")
-        appMenu.addItem(withTitle: "About Trich", action: #selector(showAbout), keyEquivalent: "").target = self
-        appMenu.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: String(localized: "About Trich"), action: #selector(showAbout), keyEquivalent: "").target = self
+        #if !APPSTORE
+        appMenu.addItem(withTitle: String(localized: "Check for Updates…"), action: #selector(checkForUpdates), keyEquivalent: "").target = self
+        #endif
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Open Dashboard", action: #selector(openDashboard), keyEquivalent: "d").target = self
-        appMenu.addItem(withTitle: "Show Introduction", action: #selector(showIntroductionFromMenu), keyEquivalent: "").target = self
-        appMenu.addItem(withTitle: "Practice Reminder", action: #selector(practiceReminder), keyEquivalent: "r").target = self
+        appMenu.addItem(withTitle: String(localized: "Open Dashboard"), action: #selector(openDashboard), keyEquivalent: "d").target = self
+        appMenu.addItem(withTitle: String(localized: "Show Introduction"), action: #selector(showIntroductionFromMenu), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: String(localized: "Practice Reminder"), action: #selector(practiceReminder), keyEquivalent: "r").target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Hide Trich", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        let hideOthers = appMenu.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: String(localized: "Hide Trich"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let hideOthers = appMenu.addItem(withTitle: String(localized: "Hide Others"), action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
-        appMenu.addItem(withTitle: "Show All", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: String(localized: "Show All"), action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Trich", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: String(localized: "Quit Trich"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         addSubmenu(appMenu, to: menu)
 
         // StatusBarController fills this one in.
-        addSubmenu(NSMenu(title: "Detection"), to: menu)
+        addSubmenu(NSMenu(title: String(localized: "Detection")), to: menu).identifier = .detectionMenu
 
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let windowMenu = NSMenu(title: String(localized: "Window"))
+        windowMenu.addItem(withTitle: String(localized: "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         windowMenu.addItem(.separator())
-        windowMenu.addItem(withTitle: "Bring All to Front", action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
+        windowMenu.addItem(withTitle: String(localized: "Bring All to Front"), action: #selector(NSApplication.arrangeInFront(_:)), keyEquivalent: "")
         addSubmenu(windowMenu, to: menu)
         NSApp.windowsMenu = windowMenu
 
-        let helpMenu = NSMenu(title: "Help")
-        helpMenu.addItem(withTitle: "Trich Help", action: #selector(openHelp), keyEquivalent: "?").target = self
-        helpMenu.addItem(withTitle: "Trich on GitHub", action: #selector(openWebsite), keyEquivalent: "").target = self
-        helpMenu.addItem(withTitle: "Send Feedback…", action: #selector(sendFeedback), keyEquivalent: "").target = self
+        let helpMenu = NSMenu(title: String(localized: "Help"))
+        #if !APPSTORE
+        helpMenu.addItem(withTitle: String(localized: "Trich Help"), action: #selector(openHelp), keyEquivalent: "?").target = self
+        helpMenu.addItem(withTitle: String(localized: "Trich on GitHub"), action: #selector(openWebsite), keyEquivalent: "").target = self
+        #endif
+        helpMenu.addItem(withTitle: String(localized: "Privacy Policy"), action: #selector(openPrivacyPolicy), keyEquivalent: "").target = self
+        helpMenu.addItem(withTitle: String(localized: "Send Feedback…"), action: #selector(sendFeedback), keyEquivalent: "").target = self
         addSubmenu(helpMenu, to: menu)
         NSApp.helpMenu = helpMenu
 
         NSApp.mainMenu = menu
     }
 
-    private func addSubmenu(_ submenu: NSMenu, to menu: NSMenu) {
+    @discardableResult
+    private func addSubmenu(_ submenu: NSMenu, to menu: NSMenu) -> NSMenuItem {
         let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
         item.submenu = submenu
         menu.addItem(item)
+        return item
     }
 
     // MARK: - Actions
@@ -166,9 +186,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         OverlayWindowController.shared.showReminder {}
     }
 
+    #if !APPSTORE
     @objc private func checkForUpdates() { NSWorkspace.shared.open(TrichLinks.releases) }
     @objc private func openHelp() { NSWorkspace.shared.open(TrichLinks.help) }
     @objc private func openWebsite() { NSWorkspace.shared.open(TrichLinks.website) }
+    #endif
+    @objc private func openPrivacyPolicy() { NSWorkspace.shared.open(TrichLinks.privacyPolicy) }
     @objc private func sendFeedback() { NSWorkspace.shared.open(TrichLinks.feedback) }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

@@ -23,27 +23,27 @@ enum OnboardingStep: Int, CaseIterable {
 
     var railTitle: String {
         switch self {
-        case .welcome: return "Welcome"
-        case .privacy: return "Privacy"
-        case .areas: return "What You Pull"
-        case .camera: return "Camera"
-        case .practice: return "Practice"
-        case .menuBar: return "Menu Bar"
-        case .check: return "Check Camera"
-        case .finish: return "Turn On"
+        case .welcome: return String(localized: "Welcome")
+        case .privacy: return String(localized: "Privacy")
+        case .areas: return String(localized: "What You Pull")
+        case .camera: return String(localized: "Camera")
+        case .practice: return String(localized: "Practice")
+        case .menuBar: return String(localized: "Menu Bar")
+        case .check: return String(localized: "Check Camera")
+        case .finish: return String(localized: "Turn On")
         }
     }
 
     var title: String {
         switch self {
-        case .welcome: return "Welcome to Trich"
-        case .privacy: return "It all stays on your Mac"
-        case .areas: return "What do you pull?"
-        case .camera: return "Detection and your camera"
-        case .practice: return "Try a practice reminder"
-        case .menuBar: return "Find Trich in your menu bar"
-        case .check: return "Check your camera"
-        case .finish: return "Turn on Trich"
+        case .welcome: return String(localized: "Welcome to Trich")
+        case .privacy: return String(localized: "It all stays on your Mac")
+        case .areas: return String(localized: "What do you pull?")
+        case .camera: return String(localized: "Detection and your camera")
+        case .practice: return String(localized: "Try a practice reminder")
+        case .menuBar: return String(localized: "Find Trich in your menu bar")
+        case .check: return String(localized: "Check your camera")
+        case .finish: return String(localized: "Turn on Trich")
         }
     }
 }
@@ -99,7 +99,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private let progressLabel = NSTextField(labelWithString: "")
     private let progressBar = NSView()
     private let soundButton = NSButton()
-    private let backButton = TrichTextButton(title: "Back")
+    private let backButton = TrichTextButton(title: String(localized: "Back"))
     private let secondaryButton = TrichTextButton(title: "")
     private let primaryButton = TrichPillButton(title: "")
     private var primaryAction: (() -> Void)?
@@ -192,7 +192,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         let window = OnboardingWindow(contentRect: NSRect(origin: origin, size: baseSize),
                                       styleMask: [.titled, .closable, .fullSizeContentView],
                                       backing: .buffered, defer: false)
-        window.title = "Welcome to Trich"
+        window.title = String(localized: "Welcome to Trich")
         window.isReleasedWhenClosed = false
         // Content is rebuilt each step, so Tab (Full Keyboard Access) follows the new views
         window.autorecalculatesKeyViewLoop = true
@@ -280,7 +280,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         progressBar.layer?.cornerRadius = 2
         progressBar.setAccessibilityElement(true)
         progressBar.setAccessibilityRole(.progressIndicator)
-        progressBar.setAccessibilityLabel("Setup progress")
+        progressBar.setAccessibilityLabel(String(localized: "Setup progress"))
         let fill = ColorView(color: TrichStyle.cobalt)
         fill.layer?.cornerRadius = 2
         progressBar.addSubview(fill)
@@ -292,7 +292,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         soundButton.imagePosition = .imageOnly
         soundButton.target = self
         soundButton.action = #selector(soundToggled)
-        soundButton.setAccessibilityLabel("Sound effects")
+        soundButton.setAccessibilityLabel(String(localized: "Sound effects"))
         updateSoundButton()
 
         for view in [brand, list, progressBar, progressLabel, soundButton] as [NSView] {
@@ -352,7 +352,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         backButton.target = self
         backButton.action = #selector(backClicked)
         backButton.keyEquivalent = "\u{1b}"
-        backButton.setAccessibilityHelp("Goes to the previous step. Shortcut: Escape or Left Arrow.")
+        backButton.setAccessibilityHelp(String(localized: "Goes to the previous step. Shortcut: Escape or Left Arrow."))
         secondaryButton.target = self
         secondaryButton.action = #selector(secondaryClicked)
         primaryButton.target = self
@@ -408,8 +408,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         }
         let number = step.rawValue + 1
         let total = OnboardingStep.allCases.count
-        progressLabel.stringValue = "Step \(number) of \(total)"
-        progressBar.setAccessibilityValue("Step \(number) of \(total)")
+        progressLabel.stringValue = String(localized: "Step \(number) of \(total)")
+        progressBar.setAccessibilityValue(String(localized: "Step \(number) of \(total)"))
 
         let content: NSView
         if let farewell, let kept = updateFarewellInPlace(farewell, animated: animated) {
@@ -442,8 +442,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         guard !quiet else { return }
         window.initialFirstResponder = primaryButton
         window.makeFirstResponder(primaryButton)
-        let announcement = farewell.map { "\(farewellText($0).title) \(farewellText($0).body)" }
-            ?? "Step \(number) of \(total). \(step.title)."
+        let announcement = farewell.map { farewellText($0).title + "\n" + farewellText($0).body }
+            ?? String(localized: "Step \(number) of \(total). \(step.title).", comment: "VoiceOver: step number, then the step's title")
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
                              userInfo: [.announcement: announcement,
                                         .priority: NSAccessibilityPriorityLevel.high.rawValue])
@@ -577,35 +577,35 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private func configureButtons(for step: OnboardingStep) {
         if let farewell { return configureFarewellButtons(farewell) }
         backButton.isHidden = step == .welcome
-        var primary = ("Continue", { [weak self] in self?.advance() } as () -> Void)
+        var primary = (String(localized: "Continue"), { [weak self] in self?.advance() } as () -> Void)
         var secondary: (String, () -> Void)?
 
         switch step {
         case .camera:
             // Camera access is requested on the last step, by Turn On Trich.
             if host?.cameraAccess == .denied {
-                secondary = ("Open System Settings", { [weak self] in self?.host?.openCameraSettings() })
+                secondary = (String(localized: "Open System Settings"), { [weak self] in self?.host?.openCameraSettings() })
             }
         case .practice:
             if !practiced && !rehearsed {
-                primary = ("Start Practice Reminder", { [weak self] in self?.startPractice() })
-                secondary = ("Skip", { [weak self] in self?.skip() })
+                primary = (String(localized: "Start Practice Reminder"), { [weak self] in self?.startPractice() })
+                secondary = (String(localized: "Skip"), { [weak self] in self?.skip() })
             } else if !practiced {
-                secondary = ("Try Full Screen", { [weak self] in self?.startPractice() })
+                secondary = (String(localized: "Try Full Screen"), { [weak self] in self?.startPractice() })
             }
         case .check:
             if checkPanel == nil {
-                primary = ("Check Camera", { [weak self] in self?.startCheck() })
-                secondary = ("Skip", { [weak self] in self?.skip() })
+                primary = (String(localized: "Check Camera"), { [weak self] in self?.startCheck() })
+                secondary = (String(localized: "Skip"), { [weak self] in self?.skip() })
             } else if checkPanel?.state == .noAccess {
-                secondary = ("Open System Settings", { [weak self] in self?.host?.openCameraSettings() })
+                secondary = (String(localized: "Open System Settings"), { [weak self] in self?.host?.openCameraSettings() })
             }
         case .finish:
             if host?.detectionIsOn == true {
-                primary = ("Done", { [weak self] in self?.finish() })
+                primary = (String(localized: "Done"), { [weak self] in self?.finish() })
             } else {
-                primary = ("Turn On Trich", { [weak self] in self?.turnOnClicked() })
-                secondary = ("Not now", { [weak self] in self?.finish() })
+                primary = (String(localized: "Turn On Trich"), { [weak self] in self?.turnOnClicked() })
+                secondary = (String(localized: "Not now"), { [weak self] in self?.finish() })
             }
         default:
             break
@@ -616,10 +616,10 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         secondaryButton.isHidden = secondary == nil
         secondaryButton.setTitle(secondary?.0 ?? "", scale: textScale)
         secondaryAction = secondary?.1
-        backButton.setTitle("Back", scale: textScale)
+        backButton.setTitle(String(localized: "Back"), scale: textScale)
     }
 
-    private var primaryIsContinue: Bool { primaryButton.plainTitle == "Continue" }
+    private var primaryIsContinue: Bool { primaryButton.plainTitle == String(localized: "Continue") }
 
     // MARK: Step content
 
@@ -645,30 +645,31 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             heroMark = mark
             add(mark, after: 0)
             add(title, after: 32)
-            add(body("A free Mac app for trichotillomania. It interrupts you when your hand reaches your hair, beard or eyebrows."), after: 16)
+            add(body(String(localized: "A free Mac app for trichotillomania. It interrupts you when your hand reaches your hair, beard or eyebrows.")), after: 16)
             add(note(), after: 24)
-            add(secondaryText("An awareness tool, not a medical treatment."), after: 16)
+            add(secondaryText(String(localized: "An awareness tool, not a medical treatment.")), after: 16)
+            add(languageRow(), after: 16)
 
         case .privacy:
             add(symbolTile("lock.shield"), after: 0)
             add(title, after: 32)
             let card = CardView()
             card.setRows([
-                row(symbol: "eye", text: "Camera frames stay in memory, then get thrown away."),
-                row(symbol: "wifi.slash", text: "Nothing is recorded or uploaded."),
-                row(symbol: "clock", text: "Only reminder times are saved, for 90 days."),
+                row(symbol: "eye", text: String(localized: "Camera frames stay in memory, then get thrown away.")),
+                row(symbol: "wifi.slash", text: String(localized: "Nothing is recorded or uploaded.")),
+                row(symbol: "clock", text: String(localized: "Only reminder times are saved, for 90 days.")),
             ])
             add(card, after: 24)
 
         case .areas:
             add(title, after: 0)
-            add(body("Pick as many as you like, and Trich only watches those."), after: 16)
+            add(body(String(localized: "Pick as many as you like, and Trich only watches those.")), after: 16)
             let chosen = host?.pullZones ?? [.beard]
             // Seeing the choice counts as making it, so the menu never repeats it
             host?.setPullZones(chosen)
-            let notes: [PullZone: String] = [.beard: "Chin, jaw and lip",
-                                             .brows: "Brows and lashes. Glasses may trip it.",
-                                             .scalp: "Front and sides"]
+            let notes: [PullZone: String] = [.beard: String(localized: "Chin, jaw and lip"),
+                                             .brows: String(localized: "Brows and lashes. Glasses may trip it."),
+                                             .scalp: String(localized: "Front and sides")]
             zoneCards = PullZone.allCases.map { zone in
                 let card = ZoneCard(zone: zone, note: notes[zone] ?? "", scale: textScale)
                 card.setOn(chosen.contains(zone), animated: false)
@@ -683,16 +684,16 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             zoneCards.forEach { $0.heightAnchor.constraint(equalToConstant: round(208 * max(1, textScale * 0.92))).isActive = true }
             add(row, after: 24)
             row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-            add(secondaryText("Eyebrows and scalp are newer, so they miss more often. You can change this anytime from the menu bar."), after: 16)
+            add(secondaryText(String(localized: "Eyebrows and scalp are newer, so they miss more often. You can change this anytime from the menu bar.")), after: 16)
 
         case .camera:
             add(symbolTile("camera"), after: 0)
             add(title, after: 32)
-            add(body("Detection starts off. When it's on, the camera watches for your hand near the areas you picked. It's an estimate, so it can be wrong sometimes."), after: 16)
+            add(body(String(localized: "Detection starts off. When it's on, the camera watches for your hand near the areas you picked. It's an estimate, so it can be wrong sometimes.")), after: 16)
             let card = CardView()
             card.setRows([cameraRow()])
             add(card, after: 24)
-            add(secondaryText("The green camera light means Trich is watching."), after: 16)
+            add(secondaryText(String(localized: "The green camera light means Trich is watching.")), after: 16)
 
         case .practice:
             let preview = ReminderPreview(scale: textScale)
@@ -700,11 +701,11 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             add(preview, after: 0)
             preview.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
             add(title, after: 24)
-            add(body("When your hand gets close, this covers your screens. Hold both Shift keys for 3 seconds to close it, or wait 15 seconds."), after: 16)
+            add(body(String(localized: "When your hand gets close, this covers your screens. Hold both Shift keys for 3 seconds to close it, or wait 15 seconds.")), after: 16)
             if practiced || rehearsed {
-                add(row(symbol: "checkmark.circle", text: "Nice. That's how you close a reminder.", tint: TrichStyle.cobalt), after: 16)
+                add(row(symbol: "checkmark.circle", text: String(localized: "Nice. That's how you close a reminder."), tint: TrichStyle.cobalt), after: 16)
             } else {
-                add(secondaryText("You can try it right here by holding both Shift keys."), after: 16)
+                add(secondaryText(String(localized: "You can try it right here by holding both Shift keys.")), after: 16)
             }
 
         case .menuBar:
@@ -712,27 +713,28 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             add(strip, after: 0)
             strip.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
             add(title, after: 32)
-            add(body("Click the tt. icon to turn detection on or off, pause it, or open your dashboard."), after: 16)
+            add(body(String(localized: "Click the tt. icon to turn detection on or off, pause it, or open your dashboard.")), after: 16)
             let legend = CardView()
             legend.setRows([
-                row(image: MenuBarIcon.image(.active, accessibilityDescription: ""), text: "Watching", tint: TrichStyle.text),
-                row(image: MenuBarIcon.image(.dimmed, accessibilityDescription: ""), text: "Off or paused", tint: TrichStyle.text),
-                row(image: MenuBarIcon.image(.alert, accessibilityDescription: ""), text: "Camera needs attention", tint: TrichStyle.text),
+                row(image: MenuBarIcon.image(.active, accessibilityDescription: ""), text: String(localized: "Watching"), tint: TrichStyle.text),
+                row(image: MenuBarIcon.image(.dimmed, accessibilityDescription: ""), text: String(localized: "Off or paused"), tint: TrichStyle.text),
+                row(image: MenuBarIcon.image(.alert, accessibilityDescription: ""), text: String(localized: "Camera needs attention"), tint: TrichStyle.text),
             ], spacing: 8)
             add(legend, after: 24)
-            add(secondaryText("If the notch hides the icon, open Trich from Applications to see the dashboard and the Detection menu."), after: 16)
+            add(secondaryText(String(localized: "If the notch hides the icon, open Trich from Applications to see the dashboard and the Detection menu.")), after: 16)
 
         case .check:
             add(symbolTile("person.crop.square"), after: 0)
             add(title, after: 32)
-            let askFirst = host?.cameraAccess == .notDetermined ? " macOS asks for camera access first." : ""
-            add(body("If you like, check that Trich can find your face and hand." + askFirst), after: 16)
+            add(body(host?.cameraAccess == .notDetermined
+                     ? String(localized: "If you like, check that Trich can find your face and hand. macOS asks for camera access first.")
+                     : String(localized: "If you like, check that Trich can find your face and hand.")), after: 16)
             if let checkPanel {
                 let card = CardView()
                 card.setRows([checkPanel])
                 add(card, after: 24)
             }
-            add(secondaryText("There's no camera preview, and nothing is recorded or saved."), after: 16)
+            add(secondaryText(String(localized: "There's no camera preview, and nothing is recorded or saved.")), after: 16)
 
         case .finish:
             let mark = LivingMark(side: 72)
@@ -743,19 +745,19 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             let access = host?.cameraAccess ?? .notDetermined
             let start: String
             switch access {
-            case _ where on: start = "Trich is watching."
-            case .notDetermined: start = "Trich asks for camera access, then starts watching."
-            case .denied, .restricted: start = "Trich starts watching once it can use the camera."
-            default: start = "Trich starts watching right away."
+            case _ where on: start = String(localized: "Trich is watching. It pauses when your Mac sleeps or locks.")
+            case .notDetermined: start = String(localized: "Trich asks for camera access, then starts watching. It pauses when your Mac sleeps or locks.")
+            case .denied, .restricted: start = String(localized: "Trich starts watching once it can use the camera. It pauses when your Mac sleeps or locks.")
+            default: start = String(localized: "Trich starts watching right away. It pauses when your Mac sleeps or locks.")
             }
-            add(body(start + " It pauses when your Mac sleeps or locks."), after: 16)
-            add(secondaryText("Pause it before screen sharing, since reminders show up on shared screens."), after: 16)
-            let login = NSButton(checkboxWithTitle: "Start Trich at login", target: self, action: #selector(loginToggled(_:)))
+            add(body(start), after: 16)
+            add(secondaryText(String(localized: "Pause it before screen sharing, since reminders show up on shared screens.")), after: 16)
+            let login = NSButton(checkboxWithTitle: String(localized: "Start Trich at login"), target: self, action: #selector(loginToggled(_:)))
             login.font = font(14, .regular)
             login.state = host?.opensAtLogin == true ? .on : .off
             add(login, after: 24)
             if access == .denied || access == .restricted {
-                add(row(symbol: "exclamationmark.triangle", text: "Camera access is off, so Trich can't watch yet."), after: 16)
+                add(row(symbol: "exclamationmark.triangle", text: String(localized: "Camera access is off, so Trich can't watch yet.")), after: 16)
             }
         }
         return stack
@@ -770,25 +772,39 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// A short note from Ahmed, so the first screen sounds like a person.
     private func note() -> NSView {
         let card = CardView()
-        let text = makeLabel("I made Trich for my own pulling. You're not alone in this, and I hope it helps you too.", size: 14, wraps: true)
+        let text = makeLabel(String(localized: "I made Trich for my own pulling. You're not alone in this, and I hope it helps you too."), size: 14, wraps: true)
         let signature = makeLabel("Ahmed", size: 13, wraps: false)
         signature.textColor = TrichStyle.muted
         card.setRows([text, signature], spacing: 8)
         return card
     }
 
+    /// Trich picks the Mac's language. This lets someone switch on the first screen, which reopens Trich in it.
+    private func languageRow() -> NSView {
+        let globe = NSImageView(image: NSImage(systemSymbolName: "globe", accessibilityDescription: nil) ?? NSImage())
+        globe.symbolConfiguration = .init(pointSize: round(13 * textScale), weight: .regular)
+        globe.contentTintColor = TrichStyle.muted
+        let popUp = AppLanguage.popUpButton()
+        popUp.font = font(13, .regular)
+        popUp.controlSize = .small
+        let row = NSStackView(views: [globe, popUp])
+        row.spacing = 6
+        row.alignment = .centerY
+        return row
+    }
+
     private func cameraRow() -> NSView {
         switch host?.cameraAccess ?? .notDetermined {
         case .notDetermined:
-            return row(symbol: "camera", text: "macOS asks for access the first time Trich uses the camera.")
+            return row(symbol: "camera", text: String(localized: "macOS asks for access the first time Trich uses the camera."))
         case .authorized:
-            return row(symbol: "checkmark.circle", text: "Camera access is on.", tint: TrichStyle.cobalt)
+            return row(symbol: "checkmark.circle", text: String(localized: "Camera access is on."), tint: TrichStyle.cobalt)
         case .denied:
-            return row(symbol: "exclamationmark.triangle", text: "Camera access is off. Turn it on in Privacy & Security → Camera.")
+            return row(symbol: "exclamationmark.triangle", text: String(localized: "Camera access is off. Turn it on in Privacy & Security → Camera."))
         case .restricted:
-            return row(symbol: "lock", text: "This Mac blocks the camera. A work or school profile may be the reason.")
+            return row(symbol: "lock", text: String(localized: "This Mac blocks the camera. A work or school profile may be the reason."))
         case .noDevice:
-            return row(symbol: "video.slash", text: "No camera found. Open the lid or connect one.")
+            return row(symbol: "video.slash", text: String(localized: "No camera found. Open the lid or connect one."))
         }
     }
 
@@ -900,9 +916,9 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         soundButton.contentTintColor = TrichStyle.muted
         soundButton.isEnabled = TrichFeel.systemAllowsSounds
         soundButton.toolTip = TrichFeel.systemAllowsSounds
-            ? (on ? "Turn off sounds" : "Turn on sounds")
-            : "Sounds follow your Mac's sound effects setting, which is off."
-        soundButton.setAccessibilityValue(on ? "On" : "Off")
+            ? (on ? String(localized: "Turn off sounds") : String(localized: "Turn on sounds"))
+            : String(localized: "Sounds follow your Mac's sound effects setting, which is off.")
+        soundButton.setAccessibilityValue(on ? String(localized: "On") : String(localized: "Off"))
     }
 
     private func goBack() {
@@ -913,7 +929,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Right Arrow and Command-] move on when the primary button continues, or when the step can be skipped.
     private func goForwardIfContinue() {
         if primaryIsContinue { advance() }
-        else if !secondaryButton.isHidden && secondaryButton.title == "Skip" { skip() }
+        else if !secondaryButton.isHidden && secondaryButton.title == String(localized: "Skip") { skip() }
     }
 
     private func skip() {
@@ -998,7 +1014,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in
             guard let self, self.step == .practice, let content = self.currentContent as? NSStackView,
                   let hint = content.arrangedSubviews.last else { return }
-            let done = self.row(symbol: "checkmark.circle", text: "Nice. That's how you close a reminder.", tint: TrichStyle.cobalt)
+            let done = self.row(symbol: "checkmark.circle", text: String(localized: "Nice. That's how you close a reminder."), tint: TrichStyle.cobalt)
             content.removeArrangedSubview(hint)
             hint.removeFromSuperview()
             content.addArrangedSubview(done)
@@ -1012,7 +1028,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             }
             self.configureButtons(for: .practice)
             NSAccessibility.post(element: self.window as Any, notification: .announcementRequested,
-                                 userInfo: [.announcement: "Nice. That's how you close a reminder.",
+                                 userInfo: [.announcement: String(localized: "Nice. That's how you close a reminder."),
                                             .priority: NSAccessibilityPriorityLevel.high.rawValue])
         }
     }
@@ -1107,7 +1123,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         add(body(text.body), after: 16)
         if state == .watching {
             let zones = host?.pullZones ?? [.beard]
-            add(secondaryText("Watching your \(PullZone.phrase(for: zones))."), after: 16)
+            add(secondaryText(String(localized: "Watching your \(PullZone.phrase(for: zones)).", comment: "The argument lists areas, as in \"beard and eyebrows\"")), after: 16)
             if successCheck == nil {
                 let check = SuccessCheck(side: 24)
                 successCheck = check
@@ -1159,23 +1175,23 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     private func farewellText(_ state: Farewell) -> (title: String, body: String) {
         switch state {
-        case .waiting: return ("Almost there", "Allow camera access when macOS asks, and Trich starts watching.")
-        case .watching: return ("You got this", "Trich is watching. Find it in your menu bar anytime.")
+        case .waiting: return (String(localized: "Almost there"), String(localized: "Allow camera access when macOS asks, and Trich starts watching."))
+        case .watching: return (String(localized: "You got this"), String(localized: "Trich is watching. Find it in your menu bar anytime."))
         case .cameraOff:
             if host?.cameraAccess == .restricted {
-                return ("The camera is blocked", "This Mac blocks the camera. A work or school profile may be the reason. Ask your IT team to allow it.")
+                return (String(localized: "The camera is blocked"), String(localized: "This Mac blocks the camera. A work or school profile may be the reason. Ask your IT team to allow it."))
             }
-            return ("Camera access is off", "Turn it on in Privacy & Security → Camera, and Trich starts watching.")
+            return (String(localized: "Camera access is off"), String(localized: "Turn it on in Privacy & Security → Camera, and Trich starts watching."))
         }
     }
 
     private func configureFarewellButtons(_ state: Farewell) {
         backButton.isHidden = true
-        primaryButton.setTitle("Done", scale: textScale)
+        primaryButton.setTitle(String(localized: "Done"), scale: textScale)
         primaryAction = { [weak self] in self?.closeAfterFarewell() }
         if state == .cameraOff, host?.cameraAccess != .restricted {
             secondaryButton.isHidden = false
-            secondaryButton.setTitle("Open System Settings", scale: textScale)
+            secondaryButton.setTitle(String(localized: "Open System Settings"), scale: textScale)
             secondaryAction = { [weak self] in self?.host?.openCameraSettings() }
         } else {
             secondaryButton.isHidden = true
@@ -1257,7 +1273,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private func detectionMaybeOn() {
         let access = host?.cameraAccess
         if host?.detectionIsOn == true, access == .authorized {
-            // A window still on "Almost there" updates even after the 120 s listen ends
+            // A window still on String(localized: "Almost there") updates even after the 120 s listen ends
             guard detectionObserver != nil || farewell == .waiting else { return }
             stopListeningForDetection()
             farewellPoll?.invalidate()
@@ -1526,8 +1542,10 @@ private final class RailButton: NSButton {
         number.isHidden = state == .done
         check.isHidden = state != .done
         isEnabled = state != .upcoming
-        let stateText = state == .current ? "current" : state == .done ? "done" : "not reached yet"
-        setAccessibilityLabel("Step \(value) of \(total), \(step.railTitle), \(stateText)")
+        let stateText = state == .current ? String(localized: "current", comment: "VoiceOver: state of a setup step")
+            : state == .done ? String(localized: "done", comment: "VoiceOver: state of a setup step")
+            : String(localized: "not reached yet", comment: "VoiceOver: state of a setup step")
+        setAccessibilityLabel(String(localized: "Step \(value) of \(total), \(step.railTitle), \(stateText)", comment: "VoiceOver: step number, step name, then its state"))
 
         // A step just finished: its check pops in.
         if animated, state == .done, previous == .current, let layer = marker.layer, !TrichStyle.reduceMotion {
